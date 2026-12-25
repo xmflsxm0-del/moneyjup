@@ -1,0 +1,187 @@
+{
+  "item": "가정용 음식물류 폐기물 소형감량기(음식물처리기) 구매 지원",
+  "region": "서울특별시",
+  "year": 2026,
+  "collected_at": "2026-12-22",
+  "note": "verified 값: official = 구청 공식 페이지에서 확인, news = 언론 보도(구청 발표 인용)로 확인, partial = 일부 항목만 확인, secondary = 2차 정리 글이나 전년도 자료만 있음(공식 대조 필요), none = 정보 없음",
+  "context": "2026년 서울시가 소형감량기 지원에 시 보조금을 교부하지 않아 자치구 자체사업으로 전환됨. 구마다 시행 여부와 조건이 다름. 2026년 공고는 3월에 집중됨.",
+  "summary": {
+    "조건까지 확인": ["금천구", "강동구", "강서구", "송파구", "중구", "서대문구", "성동구", "양천구", "관악구"],
+    "일부만 확인": ["동대문구", "강북구"],
+    "2026년 미시행": ["은평구"],
+    "공식 대조 필요": ["강남구", "서초구", "광진구", "구로구", "성북구"],
+    "정보 없음": ["종로구", "용산구", "중랑구", "도봉구", "노원구", "마포구", "영등포구", "동작구"]
+  },
+  "districts": [
+    {
+      "name": "금천구",
+      "verified": "official",
+      "status": "마감",
+      "rate_percent": 30,
+      "cap_won": 210000,
+      "quota": "60세대(이후 신청자는 예비대상자)",
+      "selection": "선착순",
+      "apply_period": "2026-04-13 ~ 2026-04-17",
+      "purchase_after": "2026-01-01",
+      "conditions": "품질인증(단체표준·환경표지·K마크·Q마크 중 하나)과 안전인증(KC) 모두 필요. 지원 후 2년 내 폐기·중고판매 시 환수. 주방용 오물분쇄기·중고품 제외.",
+      "source_url": "https://www.geumcheon.go.kr/portal/contents.do?key=4622"
+    },
+    {
+      "name": "강동구",
+      "verified": "official",
+      "status": "마감",
+      "rate_percent": 30,
+      "cap_won": 200000,
+      "quota": "일반 140세대 + 취약계층 20세대",
+      "selection": "추첨(4인 이상 가구 우선)",
+      "vulnerable": { "rate_percent": 50, "cap_won": 350000, "target": "기초생활보장 수급자, 차상위계층, 한부모가족" },
+      "apply_period": "2026-10-05 ~ 2026-10-23",
+      "announce_date": "2026-09-28",
+      "purchase_after": "2026-01-01",
+      "conditions": "안전인증(KC)과 품질인증(K마크·Q마크 등) 필요. 신청자와 구매자 동일.",
+      "source_url": "https://www.gangdong.go.kr/web/newportal/bbs/b_068/157730"
+    },
+    {
+      "name": "강서구",
+      "verified": "news",
+      "status": "마감",
+      "rate_percent": 30,
+      "cap_won": 210000,
+      "selection": "추첨(4인 이상이면서 RFID 종량기·대형감량기 미설치 주택에 30% 우선 배정)",
+      "apply_period": "2026-05-18 ~ 2026-05-22",
+      "purchase_after": "2026-01-01",
+      "conditions": "공고일 기준 6개월 이상 거주, 세대당 1대. 일일 처리용량 1~5kg. 품질인증과 KC 모두 필요. 설치 후 2년 내 설문 불응·무단 처분 시 환수.",
+      "source_url": "https://www.heraldk.com/article/2026051314165361865"
+    },
+    {
+      "name": "송파구",
+      "verified": "news",
+      "status": "마감",
+      "rate_percent": 30,
+      "cap_won": 210000,
+      "selection": "4인 이상 가구 130대까지 우선 선정",
+      "apply_period": "~ 2026-04-03 18:00",
+      "purchase_after": "2026-01-01",
+      "conditions": "품질인증(K마크·Q마크·환경표지·단체표준)과 안전인증 필요. 디스포저 제외.",
+      "source_url": "https://www.heraldk.com/article/2026032314332037554",
+      "conflict": "일부 2차 정리 글은 50%·최대 30만원으로 적고 있음. 언론 보도 기준으로 기재."
+    },
+    {
+      "name": "중구",
+      "verified": "news",
+      "status": "마감",
+      "rate_percent": 30,
+      "cap_won": 210000,
+      "quota": "약 100세대",
+      "apply_period": "~ 2026-03-31",
+      "apply_method": "관할 동주민센터 방문 또는 이메일·팩스",
+      "purchase_after": "2026-01-01",
+      "conditions": "처리용량 1~5kg 제품. 디스포저 제외.",
+      "source_url": "https://www.heraldk.com/article/2026031221203832670"
+    },
+    {
+      "name": "서대문구",
+      "verified": "news",
+      "status": "마감 추정",
+      "rate_percent": 30,
+      "cap_won": 210000,
+      "selection": "접수순",
+      "apply_period": "2026-03-10 ~ (종료일 미확인)",
+      "announce_date": "2026-03-10",
+      "purchase_after": "2026-01-01",
+      "source_url": "https://www.heraldk.com/article/2026030516164528866"
+    },
+    {
+      "name": "성동구",
+      "verified": "news",
+      "status": "마감 추정",
+      "rate_percent": 30,
+      "cap_won": 210000,
+      "source_url": "https://m.go.seoul.co.kr/news/2026/03/23/20260323021001"
+    },
+    {
+      "name": "양천구",
+      "verified": "news",
+      "status": "마감",
+      "rate_percent": null,
+      "cap_won": 210000,
+      "quota": "250가구(전년 100가구에서 확대)",
+      "selection": "무작위 전자 추첨(전년 선착순에서 변경)",
+      "apply_period": "~ 2026-04-17",
+      "announce_date": "2026-03-09",
+      "purchase_after": "2026-01-01",
+      "note": "지원율은 확인한 보도 발췌에 없음.",
+      "source_url": "https://www.heraldk.com/article/2026032622005539926"
+    },
+    {
+      "name": "관악구",
+      "verified": "news",
+      "status": "마감 추정",
+      "rate_percent": 30,
+      "cap_won": 210000,
+      "selection": "4인 이상 가구 우선, 잔여 물량은 접수순",
+      "conditions": "2026년 중 구매. 전기용품안전인증과 공인기관 품질인증 필요. 디스포저·중고·렌탈 제외.",
+      "source_url": "https://www.heraldk.com/article/2026031900301635792"
+    },
+    {
+      "name": "동대문구",
+      "verified": "partial",
+      "status": "마감 추정",
+      "quota": "175대",
+      "announce_date": "2026-03-03",
+      "apply_method": "구 온라인 접수 페이지",
+      "note": "지원율·한도·기간은 확인한 보도 발췌에 없음.",
+      "source_url": "https://www.heraldk.com/article/2026030322583927937"
+    },
+    {
+      "name": "강북구",
+      "verified": "partial",
+      "status": "시행(조건 미확인)",
+      "note": "2026년 4월 보도에서 지원 사업 시행 자치구로 언급됨.",
+      "source_url": "https://news.tf.co.kr/read/life/2309803.htm"
+    },
+    {
+      "name": "은평구",
+      "verified": "news",
+      "status": "2026년 미시행(추진 여부 미확정)",
+      "note": "서울시 보조금 미교부로 사업 추진 여부가 확정되지 않았다고 구가 답변(2026-07 보도).",
+      "source_url": "https://mobile.newsis.com/view/NISX20260716_0003712164"
+    },
+    {
+      "name": "강남구",
+      "verified": "secondary",
+      "status": "확인 필요",
+      "note": "2025년은 50%·최대 35만원, 상·하반기 선착순. 2026년 조건은 공식 대조 전.",
+      "source_url": "https://www.gangnam.go.kr/board/B_000001/1075716/view.do?mid=ID05_040101"
+    },
+    {
+      "name": "서초구",
+      "verified": "secondary",
+      "status": "확인 필요",
+      "note": "2차 정리 글 기준 30%·최대 21만원, 6/1~6/19 및 11/9~11/20 두 차례. 공식 대조 전."
+    },
+    {
+      "name": "광진구",
+      "verified": "secondary",
+      "status": "확인 필요",
+      "note": "2025년 하반기 사업의 선정 결과가 2026-07에 공지됨. 2026년 사업 조건은 미확인.",
+      "source_url": "https://www.gwangjin.go.kr/portal/bbs/B0000001/view.do?nttId=6415711"
+    },
+    { "name": "구로구", "verified": "secondary", "status": "확인 필요", "note": "2026년 공고 존재, 금액·기간 미확인" },
+    {
+      "name": "성북구",
+      "verified": "secondary",
+      "status": "확인 필요",
+      "note": "2025년 10월 보도 기준 최대 35만원. 2026년 조건은 미확인.",
+      "source_url": "https://m.go.seoul.co.kr/news/publicnews/local_govern/2025/10/15/20251015500182"
+    },
+    { "name": "종로구", "verified": "none", "status": "정보 없음" },
+    { "name": "용산구", "verified": "none", "status": "정보 없음" },
+    { "name": "중랑구", "verified": "none", "status": "정보 없음" },
+    { "name": "도봉구", "verified": "none", "status": "정보 없음" },
+    { "name": "노원구", "verified": "none", "status": "정보 없음" },
+    { "name": "마포구", "verified": "none", "status": "정보 없음" },
+    { "name": "영등포구", "verified": "none", "status": "정보 없음" },
+    { "name": "동작구", "verified": "none", "status": "정보 없음" }
+  ]
+}
