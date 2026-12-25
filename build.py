@@ -6,6 +6,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 SRC = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / 'data' / 'food-waste-subsidy-seoul-2026.json'
 OUT = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else HERE / 'docs'  # GitHub Pages가 읽는 폴더
 CONTACT = ''  # 문의 이메일을 넣으면 소개 페이지와 하단에 표시된다.
+PUBLIC = False  # 완성 전에는 False. 모든 페이지에 '검색에 노출하지 않음' 표시가 들어간다. 정식으로 열 때 True로 바꾼다.
 
 SLUG = {'종로구':'jongno','중구':'jung','용산구':'yongsan','성동구':'seongdong','광진구':'gwangjin','동대문구':'dongdaemun',
  '중랑구':'jungnang','성북구':'seongbuk','강북구':'gangbuk','도봉구':'dobong','노원구':'nowon','은평구':'eunpyeong',
@@ -42,7 +43,7 @@ def page(title, desc, body, root='', current='', noindex=False):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)}</title>
-<meta name="description" content="{e(desc)}">{'<meta name="robots" content="noindex">' if noindex else ''}
+<meta name="description" content="{e(desc)}">{'<meta name="robots" content="noindex">' if noindex or not PUBLIC else ''}
 <link rel="stylesheet" href="{root}style.css">
 </head>
 <body>
