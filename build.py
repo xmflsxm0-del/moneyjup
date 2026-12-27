@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """머니줍 사이트 생성기: 데이터(JSON) 하나에서 첫 화면, 구별 페이지, 안내 페이지를 만든다."""
-import json, re, html, shutil, pathlib, sys
+import json, re, html, shutil, pathlib, sys, datetime
 from collections import Counter
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -9,6 +9,9 @@ OUT = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else HERE / 'docs'  # GitHu
 CONTACT = ''  # 문의 이메일을 넣으면 소개 페이지와 하단에 표시된다.
 PUBLIC = False  # 완성 전에는 False. 모든 페이지에 '검색에 노출하지 않음' 표시가 들어간다. 정식으로 열 때 True로 바꾼다.
 KEEP = {'fonts'}  # docs 안에서 생성기가 지우지 않는 폴더 (글꼴 파일)
+BASE_URL = 'https://xmflsxm0-del.github.io/moneyjup/'  # 사이트 주소. 도메인을 연결하면 이 값을 바꾼다.
+TODAY = datetime.date.today()  # 접수 중·마감 표시의 기준일. 생성기를 돌린 날이다.
+SITEMAP = []  # 검색에 내보낼 페이지 경로
 
 SLUG = {'종로구':'jongno','중구':'jung','용산구':'yongsan','성동구':'seongdong','광진구':'gwangjin','동대문구':'dongdaemun',
  '중랑구':'jungnang','성북구':'seongbuk','강북구':'gangbuk','도봉구':'dobong','노원구':'nowon','은평구':'eunpyeong',
@@ -33,6 +36,34 @@ def level(d): return LEVEL['off'] if '미시행' in (d.get('status') or '') else
 def mark(L): return f'<span class="lv lv-{L[4]}" aria-hidden="true">{L[0]}</span>'
 def host(u): return re.sub(r'^(www|m|mobile)\.', '', re.sub(r'^https?://([^/]+).*$', r'\1', u))
 
+# ---------- 일정 ----------
+DATE = re.compile(r'(\d{4})-(\d{2})-(\d{2})')
+def md(x): return f'{x.month}월 {x.day}일'
+def day(s):
+    m = DATE.search(s or ''); return datetime.date(int(m[1]), int(m[2]), int(m[3])) if m else None
+def period(d):
+    """신청 기간의 (시작일, 마감일). 한쪽만 확인된 경우 나머지는 None."""
+    s = d.get('apply_period') or ''
+    ds = [datetime.date(int(a), int(b), int(c)) for a, b, c in DATE.findall(s)]
+    if not ds: return None, None
+    if len(ds) == 1: return (None, ds[0]) if s.strip().startswith('~') else (ds[0], None)
+    return ds[0], ds[-1]
+def timing(d):
+    """그해 일정의 기준일과 설명. 공고일, 접수 시작일, 접수 마감일 순으로 확인된 것을 쓴다."""
+    a = day(d.get('announce_date')); s, f = period(d)
+    if a: return a, '공고'
+    if s: return s, '접수 시작'
+    if f: return f, '접수 마감'
+    return None, ''
+def state(d):
+    """생성일 기준 접수 상태. 확인된 날짜로만 판단한다."""
+    s, f = period(d)
+    if f and f < TODAY: return '마감'
+    if s and s > TODAY: return '접수 예정'
+    if (s and s <= TODAY and (f is None or TODAY <= f)) or (s is None and f and TODAY <= f): return '접수 중'
+    return ''
+def ld(obj): return '<script type="application/ld+json">' + json.dumps(obj, ensure_ascii=False).replace('</', '<\\/') + '</script>'
+
 data = json.loads(SRC.read_text(encoding='utf-8'))
 YEAR, STAMP = data['year'], long_date(data['collected_at'])
 LIST = sorted(data['districts'], key=lambda d: d['name'])
@@ -41,8 +72,9 @@ assert len(LIST) == 25 and all(d['name'] in SLUG for d in LIST)
 FAVICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%232b5cff'/%3E"
            "%3Ctext x='32' y='45' font-size='36' font-weight='800' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3E%E2%82%A9%3C/text%3E%3C/svg%3E")
 
-def page(title, desc, hero, body, root='', current='', noindex=False):
-    nav = [('index.html', '보조금 찾기', 'home'), ('index.html#method', '확인 방법', ''), ('index.html#faq', '자주 묻는 질문', ''), ('about.html', '소개', 'about')]
+def page(title, desc, hero, body, root='', current='', noindex=False, path='', schema=''):
+    if not noindex: SITEMAP.append(path)
+    nav = [('index.html', '보조금 찾기', 'home'), ('index.html#calendar', '신청 일정', ''), ('index.html#method', '확인 방법', ''), ('index.html#faq', '자주 묻는 질문', ''), ('about.html', '소개', 'about')]
     links = ''.join(f'<a href="{root}{h}"' + (' aria-current="page"' if k and k == current else '') + f'>{t}</a>' for h, t, k in nav)
     contact = f'<p>틀린 내용 제보와 문의: {e(CONTACT)}</p>\n' if CONTACT else ''
     robots = '\n<meta name="robots" content="noindex">' if noindex or not PUBLIC else ''
@@ -53,6 +85,14 @@ def page(title, desc, hero, body, root='', current='', noindex=False):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">{robots}
+<link rel="canonical" href="{BASE_URL}{path}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="머니줍">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:url" content="{BASE_URL}{path}">
+{schema}
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="{FAVICON}">
 <link rel="stylesheet" href="{root}fonts/pretendard.css">
@@ -114,6 +154,42 @@ for d in LIST:
     cap = '-' if off else (won(d['cap_won']) if d.get('cap_won') is not None else NA)
     rows += (f'<tr><td><a href="seoul/{SLUG[d["name"]]}.html">{e(d["name"])}</a></td><td class="num">{rate}</td><td class="num cap">{cap}</td>'
              f'<td class="period">{e(dates(d["apply_period"])) if d.get("apply_period") else "-"}</td><td class="mark">{mark(L)} {L[1]}</td></tr>')
+# 신청 일정: 그해에 확인된 날짜를 순서대로
+cal = sorted(((timing(d), d) for d in LIST if timing(d)[0]), key=lambda t: t[0][0])
+cal_rows = ''
+for (ref, label), d in cal:
+    s, f = period(d); extra = ''
+    if label == '공고' and (s or f):
+        extra = f', {md(s)}부터 {md(f)}까지 접수' if s and f else (f', {md(s)}부터 접수' if s else f', {md(f)}까지 접수')
+    elif label == '접수 시작' and f: extra = f', {md(f)}까지'
+    cal_rows += f'<tr><td class="when">{md(ref)}</td><td><a href="seoul/{SLUG[d["name"]]}.html">{e(d["name"])}</a></td><td>{label}{extra}</td></tr>'
+months = Counter(ref.month for (ref, _), _d in cal)
+when_usual = ''
+if months:
+    top, k = months.most_common(1)[0]
+    when_usual = f'{YEAR}년에 일정을 확인한 {len(cal)}개 구 가운데 {k}곳의 공고나 접수가 {top}월에 있었습니다.'
+    if max(months) - min(months) >= 3: when_usual += f' 다만 구마다 시기가 달라 {min(months)}월부터 {max(months)}월까지 흩어져 있었습니다.'
+calendar = f'''<h2 id="calendar">{YEAR}년 신청 일정</h2>
+<p class="count">{when_usual} {YEAR + 1}년 공고가 나오면 이 표부터 고칩니다.</p>
+<div class="tablewrap">
+<table class="ledger cal">
+<thead><tr><th scope="col">날짜</th><th scope="col">자치구</th><th scope="col">내용</th></tr></thead>
+<tbody>{cal_rows}</tbody>
+</table>
+</div>
+''' if cal else ''
+
+FAQ = [
+ ('먼저 사고 나중에 신청해도 되나요?', '구마다 다릅니다. 그해 1월 1일 이후 구매품이면 인정하는 구가 많지만, 선정되지 않으면 보조금을 받지 못합니다. 추첨이나 선착순에서 떨어질 수 있다는 점을 감안하고 사야 합니다. 구별 페이지의 \'사기 전에 확인할 것\'에서 구마다 따로 볼 수 있습니다.'),
+ (f'{YEAR + 1}년 공고는 언제 나오나요?', f'아직 확인되지 않았습니다. {when_usual} 공고가 나오면 신청 일정 표와 구별 페이지를 고칩니다.'),
+ ('지원금은 어떻게 계산하나요?', '제품 가격에 지원율을 곱한 금액과 최대 금액 중 작은 쪽입니다. 지원율 30%, 최대 21만 원인 구에서 70만 원짜리를 사면 21만 원이고, 100만 원짜리를 사도 21만 원입니다.'),
+ ('받은 뒤에 팔거나 버려도 되나요?', '일정 기간 안에 처분하면 보조금을 돌려줘야 하는 구가 있습니다. 2년 안에 폐기하거나 중고로 팔면 환수한다고 밝힌 구가 있었습니다.'),
+ ("우리 구가 '정보 없음'으로 나옵니다.", "아직 공식 공고를 확인하지 못했다는 뜻이고, 사업이 없다는 뜻은 아닙니다. 구청 누리집 고시공고에서 '소형감량기'로 검색해 보세요."),
+]
+faq_html = ''.join(f'<details><summary>{e(q)}</summary><p>{e(a)}</p></details>\n' for q, a in FAQ)
+index_schema = ld({'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [
+    {'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in FAQ]})
+
 common = Counter((d['rate_percent'], d['cap_won']) for d in LIST if d.get('rate_percent') is not None and d.get('cap_won') is not None).most_common(1)
 usual = f' 가장 흔한 조건은 구매 금액의 {common[0][0][0]}%, 최대 {manwon(common[0][0][1])}입니다.' if common else ''
 index_hero = f'''<h1>서울 음식물처리기 보조금, <span>우리 구는 얼마일까요?</span></h1>
@@ -133,6 +209,7 @@ index = f'''<h2>자치구별 현황</h2>
 </div>
 <p class="asof">자료 확인일 {STAMP}</p>
 
+{calendar}
 <section class="text">
 <h2 id="method">이 자료를 확인한 방법</h2>
 {METHOD}
@@ -156,14 +233,43 @@ index = f'''<h2>자치구별 현황</h2>
 </ol>
 
 <h2 id="faq">자주 묻는 질문</h2>
-<details><summary>먼저 사고 나중에 신청해도 되나요?</summary><p>구마다 다릅니다. 그해 1월 1일 이후 구매품이면 인정하는 구가 많지만, 선정되지 않으면 보조금을 받지 못합니다. 추첨이나 선착순에서 떨어질 수 있다는 점을 감안하고 사야 합니다.</p></details>
-<details><summary>지원금은 어떻게 계산하나요?</summary><p>제품 가격에 지원율을 곱한 금액과 최대 금액 중 작은 쪽입니다. 지원율 30%, 최대 21만 원인 구에서 70만 원짜리를 사면 21만 원이고, 100만 원짜리를 사도 21만 원입니다.</p></details>
-<details><summary>받은 뒤에 팔거나 버려도 되나요?</summary><p>일정 기간 안에 처분하면 보조금을 돌려줘야 하는 구가 있습니다. 2년 안에 폐기하거나 중고로 팔면 환수한다고 밝힌 구가 있었습니다.</p></details>
-<details><summary>우리 구가 '정보 없음'으로 나옵니다.</summary><p>아직 공식 공고를 확인하지 못했다는 뜻이고, 사업이 없다는 뜻은 아닙니다. 구청 누리집 고시공고에서 '소형감량기'로 검색해 보세요.</p></details>
-</section>'''
+{faq_html}</section>'''
 
 # ---------- 구별 페이지 ----------
 def fact(k, v, id_=''): return f'<tr><th scope="row">{k}</th><td{f" id={id_}" if id_ else ""}>{e(dates(v))}</td></tr>' if v else ''
+def next_box(d):
+    """다음 신청 시기 안내. 지금 접수 중이거나 예정이면 그것을, 아니면 그해 일정을 근거로 적는다."""
+    ref, label = timing(d); s, f = period(d); st = state(d)
+    if st in ('접수 중', '접수 예정'):
+        span = f'{md(s)}부터 {md(f)}까지' if s and f else (f'{md(s)}부터' if s else f'{md(f)}까지')
+        head = '지금 접수 중입니다' if st == '접수 중' else '곧 접수를 시작합니다'
+        return f'<div class="next"><h2>{head}</h2><p>접수 기간은 {span}입니다. 신청 전에 아래 출처의 공고문을 확인하세요.</p></div>\n'
+    if not ref: return ''
+    span = ''
+    if label == '공고' and (s or f):
+        span = f' 접수는 {md(s)}부터 {md(f)}까지였습니다.' if s and f else (f' 접수는 {md(s)}에 시작했습니다.' if s else f' 접수는 {md(f)}에 마감했습니다.')
+    elif label == '접수 시작' and f: span = f' 마감은 {md(f)}이었습니다.'
+    did = {'공고': '공고가 났습니다', '접수 시작': '접수를 시작했습니다', '접수 마감': '접수를 마감했습니다'}[label]
+    return (f'<div class="next"><h2>다음 신청은 언제인가요</h2><p><b>{YEAR + 1}년 공고는 아직 확인되지 않았습니다.</b> {YEAR}년에는 {md(ref)}에 {did}.{span} '
+            + (f'{YEAR + 1}년에도 {ref.month}월 무렵 구청 공고를 먼저 확인해 보세요.' if label == '공고' else f'공고는 그보다 먼저 나오므로, {YEAR + 1}년에는 {ref.month}월이 되기 전에 구청 공고를 확인해 보세요.')
+            + ' 같은 시기에 열린다는 보장은 없습니다.</p></div>\n')
+
+def checklist(d):
+    """사기 전에 판단할 것. 자료에 적힌 내용에서만 뽑는다."""
+    items = []; s, f = period(d); sel = d.get('selection') or ''
+    if d.get('purchase_after'):
+        items.append(f'<li><b>구매 시점</b>{e(dates(d["purchase_after"]))} 이후에 산 제품만 인정했습니다. 그 전에 산 제품은 대상이 아니었습니다.</li>')
+    if '추첨' in sel:
+        items.append(f'<li><b>선정 방식</b>{e(sel)}. 선정되지 않으면 보조금을 받지 못하니, 먼저 살 때는 그 점을 감안해야 합니다.</li>')
+    elif '선착순' in sel or '접수순' in sel:
+        items.append(f'<li><b>선정 방식</b>{e(sel)}. 접수가 일찍 끝날 수 있으니 첫날 낼 수 있게 서류를 미리 준비해 두세요.</li>')
+    elif sel:
+        items.append(f'<li><b>선정 방식</b>{e(sel)}. 선정되지 않으면 보조금을 받지 못합니다.</li>')
+    if s and f and (f - s).days < 14:
+        items.append(f'<li><b>접수 기간</b>{(f - s).days + 1}일 동안만 받았습니다. 공고가 나면 바로 확인해야 놓치지 않습니다.</li>')
+    if not items: return ''
+    return f'<h2>사기 전에 확인할 것</h2>\n<ul class="check">{"".join(items)}</ul>\n<p class="asof">{YEAR}년 공고 기준입니다. {YEAR + 1}년 공고에서 달라질 수 있습니다.</p>\n'
+
 def district(d):
     L = level(d); name = d['name']; rate, cap = d.get('rate_percent'), d.get('cap_won'); v = d.get('vulnerable')
     has_calc = rate is not None and cap is not None
@@ -186,7 +292,7 @@ def district(d):
              fact('선정 방식', d.get('selection')) + fact('신청 방법', d.get('apply_method')) +
              fact('구매 시점', f'{d["purchase_after"]} 이후 구매한 제품' if d.get('purchase_after') else '') +
              fact('조건', d.get('conditions')) + fact('진행 상태', d.get('status')) + fact('참고', d.get('note')))
-    b = '<h2>신청 조건</h2>\n'
+    b = next_box(d) + checklist(d) + '<h2>신청 조건</h2>\n'
     if rows: b += f'<table class="facts"><tbody>{rows}</tbody></table>\n'
     if d.get('conflict'): b += f'<p class="remark">※ {e(d["conflict"])}</p>\n'
     if d['verified'] in ('secondary', 'partial'): b += '<p class="remark">※ 이 구는 공식 공고로 확인하지 못한 항목이 있습니다. 신청 전에 구청 공고를 직접 확인하세요.</p>\n'
@@ -201,11 +307,21 @@ def district(d):
     else:
         title = f'{YEAR}년 {name} 음식물처리기 보조금 확인 현황 | 머니줍'
         desc = f'{YEAR}년 {name} 가정용 음식물처리기(소형감량기) 구매 보조금의 확인 현황입니다. {L[2]}.'
-    return page(title, desc, hero, b, root='../', noindex=d['verified'] == 'none')
+    path = f'seoul/{SLUG[name]}.html'
+    crumbs = ld({'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+        {'@type': 'ListItem', 'position': 1, 'name': '머니줍', 'item': BASE_URL},
+        {'@type': 'ListItem', 'position': 2, 'name': f'{name} 음식물처리기 보조금', 'item': BASE_URL + path}]})
+    return page(title, desc, hero, b, root='../', noindex=d['verified'] == 'none', path=path, schema=crumbs)
 
 about = f'''<section class="text">
 <h2>무엇을 하나요</h2>
 <p>자치구마다 흩어져 있는 보조금 공고를 한곳에 모으고, 지원율과 최대 금액, 신청 기간, 선정 방식을 같은 형식으로 정리합니다. 지금은 서울 25개 자치구의 가정용 음식물처리기 구매 보조금을 다룹니다.</p>
+<h2>무엇을 기준으로 정리하나요</h2>
+<ul>
+<li><strong>구청 공고문을 기준으로 합니다.</strong> 접수 기간, 선정 방식, 구매 시점처럼 공고문에만 나오는 내용을 옮겨 적습니다.</li>
+<li><strong>확인하지 못한 것은 그렇게 적습니다.</strong> 추정으로 빈칸을 채우지 않습니다.</li>
+<li><strong>사기 전에 판단할 수 있게 정리합니다.</strong> 언제 산 제품이 인정되는지, 선정에서 떨어질 수 있는지를 구마다 따로 보여 줍니다.</li>
+</ul>
 <h2>어떻게 확인하나요</h2>
 {METHOD}
 <h2>틀린 내용이 있다면</h2>
@@ -322,6 +438,17 @@ footer p{margin:4px 0;max-width:46em}
 footer a{color:var(--sub)}
 .footbrand{font-weight:800;font-size:1rem;color:var(--ink)}
 .footlinks{display:flex;gap:18px;padding-top:8px}
+.next{background:var(--brand-soft);border-radius:16px;padding:18px 20px;margin-top:36px;max-width:46em}
+.next h2{font-size:1.05rem;letter-spacing:-.01em;margin:0 0 6px}
+.next p{margin:0}
+.next + h2{margin-top:40px}
+.check{list-style:none;padding:0;margin:0;max-width:46em}
+.check li{position:relative;padding:12px 0 12px 30px;border-bottom:1px solid var(--line)}
+.check li::before{content:"\\2713";position:absolute;left:2px;top:12px;color:var(--brand);font-weight:800}
+.check b{margin-right:8px}
+.cal .when{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--sub)}
+.cal td a{color:var(--ink);font-weight:700;text-decoration:none}
+.cal td a:hover{color:var(--brand-deep);text-decoration:underline}
 @media (max-width:639px){
 h1{font-size:1.6rem}
 .hero{padding:30px 0 34px}
@@ -366,9 +493,11 @@ for p in OUT.iterdir():  # 글꼴 폴더만 남기고 이전 결과물을 지운
 (OUT / 'calc.js').write_text(JS, encoding='utf-8')
 (OUT / 'index.html').write_text(page(f'{YEAR}년 서울 자치구별 음식물처리기 구매 보조금 조회 | 머니줍',
     '서울 25개 자치구의 가정용 음식물처리기(소형감량기) 구매 보조금을 자치구별로 정리했습니다. 지원율, 최대 금액, 신청 기간을 구청 공고와 대조해 확인 수준과 출처를 함께 표시합니다.',
-    index_hero, index, current='home'), encoding='utf-8')
-(OUT / 'about.html').write_text(page('머니줍 소개', '머니줍은 지자체 보조금 정보를 구청 공고와 대조해 정리하는 개인 운영 사이트입니다.', about_hero, about, current='about'), encoding='utf-8')
-(OUT / 'privacy.html').write_text(page('개인정보처리방침 | 머니줍', '머니줍의 개인정보처리방침입니다.', '<h1>개인정보처리방침</h1>', privacy), encoding='utf-8')
+    index_hero, index, current='home', schema=index_schema), encoding='utf-8')
+(OUT / 'about.html').write_text(page('머니줍 소개', '머니줍은 지자체 보조금 정보를 구청 공고와 대조해 정리하는 개인 운영 사이트입니다.', about_hero, about, current='about', path='about.html'), encoding='utf-8')
+(OUT / 'privacy.html').write_text(page('개인정보처리방침 | 머니줍', '머니줍의 개인정보처리방침입니다.', '<h1>개인정보처리방침</h1>', privacy, path='privacy.html'), encoding='utf-8')
 for d in LIST: (OUT / 'seoul' / f'{SLUG[d["name"]]}.html').write_text(district(d), encoding='utf-8')
+urls = ''.join(f'<url><loc>{BASE_URL}{p}</loc><lastmod>{data["collected_at"]}</lastmod></url>\n' for p in SITEMAP)
+(OUT / 'sitemap.xml').write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n', encoding='utf-8')
 if not (OUT / 'fonts' / 'pretendard.css').exists(): print('주의: docs/fonts/pretendard.css가 없습니다. 기기 기본 글꼴로 표시됩니다.')
 print('pages:', len(list(OUT.rglob('*.html'))))
