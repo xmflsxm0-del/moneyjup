@@ -142,13 +142,13 @@ def splash():
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{BASE_URL}">
-<meta name="theme-color" content="#2b5cff">
+<meta name="theme-color" content="#f7f8fb">
 <link rel="icon" href="{FAVICON}">
 <link rel="stylesheet" href="fonts/pretendard.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="splash">
-<div class="art" aria-hidden="true"><span></span><span></span></div>
+<div class="art" aria-hidden="true"><div class="c3 big"><i>₩</i></div><div class="c3 small"><i>₩</i></div></div>
 <header class="wrap splash-top"><span class="brand"><span class="coin" aria-hidden="true">₩</span><strong>머니줍</strong></span></header>
 <main class="wrap splash-main">
 <h1>우리 동네 보조금, <span>구청 공고로 확인합니다</span></h1>
@@ -489,24 +489,30 @@ footer p{margin:4px 0;max-width:46em}
 footer a{color:var(--sub)}
 .footbrand{font-weight:800;font-size:1rem;color:var(--ink)}
 .footlinks{display:flex;gap:18px;padding-top:8px}
-.splash{position:relative;display:flex;flex-direction:column;min-height:100vh;min-height:100svh;overflow:hidden;background:var(--brand);color:#fff}
+.splash{position:relative;display:flex;flex-direction:column;min-height:100vh;min-height:100svh;overflow:hidden;background:radial-gradient(110vmin 80vmin at 90% 6%,#e6ecff 0,rgba(230,236,255,0) 62%),#f7f8fb}
 .splash .wrap{position:relative;z-index:1;width:100%}
-.splash :focus-visible{outline-color:#fff}
 .splash-top{padding-top:22px}
-.splash .brand{color:#fff}
-.splash .coin{background:#fff;color:var(--brand)}
-.splash-main{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding-top:40px;padding-bottom:48px}
-.splash h1{font-size:clamp(2rem,6.4vw,3.5rem);line-height:1.22;color:#fff}
-.splash .lead{margin-top:18px;font-size:1.1rem;color:#f0f4ff}
-.enter{display:inline-flex;align-items:center;justify-content:center;min-height:56px;margin-top:34px;padding:0 36px;border-radius:999px;background:#fff;color:var(--brand-deep);font-weight:800;font-size:1.08rem;text-decoration:none;transition:background-color .15s}
-.enter:hover{background:var(--brand-soft)}
-.splash-foot{margin-top:0;padding-top:0;padding-bottom:22px;background:none;font-size:.8rem;color:#f0f4ff}
-.splash-foot p{margin:3px 0}
-.splash-foot a{color:#fff}
-.art span{position:absolute;border-radius:50%}
-.art span:nth-child(1){top:-16vmin;right:-18vmin;width:62vmin;height:62vmin;background:#3f6aff;box-shadow:inset 0 0 0 2.4vmin #5079ff}
-.art span:nth-child(1)::after{content:"\\20A9";position:absolute;inset:0;display:grid;place-items:center;font-size:30vmin;font-weight:800;line-height:1;color:#5079ff}
-.art span:nth-child(2){top:27vmin;right:41vmin;width:13vmin;height:13vmin;background:#4a74ff;box-shadow:inset 0 0 0 .8vmin #5d83ff}
+.splash-main{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding-top:40px;padding-bottom:48px}
+.splash h1{font-size:clamp(2.2rem,7.2vw,4.3rem);line-height:1.16;letter-spacing:-.045em}
+.splash .lead{margin-top:20px;font-size:1.1rem}
+.enter{display:inline-flex;align-items:center;justify-content:center;min-height:58px;margin-top:36px;padding:0 38px;border-radius:999px;background:var(--ink);color:#fff;font-weight:700;font-size:1.08rem;text-decoration:none;transition:background-color .2s}
+.enter:hover{background:var(--brand)}
+.splash-foot{margin-top:0;padding-top:0;padding-bottom:22px;background:none;font-size:.8rem}
+.c3{position:absolute;border-radius:50%;background:repeating-conic-gradient(#5b7cf0 0 1deg,#c9d5ff 1deg 2deg);box-shadow:0 5vmin 10vmin rgba(43,92,255,.22),0 1.2vmin 2.6vmin rgba(27,34,48,.1);animation:bob 7s ease-in-out infinite alternate}
+.c3::before{content:"";position:absolute;inset:2.4%;border-radius:50%;background:radial-gradient(circle at 30% 24%,#fff 0,#e6ecff 18%,#b3c3ff 54%,#7593ff 100%);box-shadow:inset 0 0 0 .9vmin rgba(255,255,255,.5),inset 0 0 0 1.3vmin rgba(58,92,232,.32)}
+.c3 i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-weight:800;line-height:1;color:#9bb0ff;text-shadow:-.18vmin -.18vmin 0 rgba(255,255,255,.75),.24vmin .24vmin .35vmin rgba(40,70,200,.35)}
+.c3{width:var(--s);height:var(--s)}
+.c3 i{font-size:calc(var(--s)*.46)}
+.c3.big{--s:min(82vw,40vh);top:calc(var(--s)*-.27);right:calc(var(--s)*-.32)}
+.c3.small{--s:min(16vw,8vh);top:min(30vw,15vh);right:min(64vw,31vh);animation-duration:5.5s;animation-delay:-2s}
+@keyframes bob{from{transform:translateY(0) rotate(-10deg)}to{transform:translateY(-1.8vmin) rotate(-6deg)}}
+@media (prefers-reduced-motion:reduce){.c3{animation:none;transform:rotate(-8deg)}}
+@media (min-width:760px){
+.splash{background:radial-gradient(120vmin 95vmin at 88% 96%,#e6ecff 0,rgba(230,236,255,0) 62%),#f7f8fb}
+.splash-main{justify-content:center}
+.c3.big{--s:78vmin;top:auto;bottom:-27vmin;right:-9vmin}
+.c3.small{--s:16vmin;top:auto;bottom:30vmin;right:54vmin}
+}
 .entries{list-style:none;padding:0;margin:0;display:grid;gap:10px}
 @media (min-width:640px){.entries{grid-template-columns:repeat(3,1fr)}}
 .entries a{display:block;height:100%;padding:18px 20px;border-radius:16px;background:var(--surface);color:var(--ink);text-decoration:none;transition:background-color .15s}
