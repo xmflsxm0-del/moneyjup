@@ -74,7 +74,7 @@ FAVICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox
 
 def page(title, desc, hero, body, root='', current='', noindex=False, path='', schema=''):
     if not noindex: SITEMAP.append(path)
-    nav = [('index.html', '구별 찾기', 'home'), ('status.html', '전체 현황', 'status'), ('calendar.html', '신청 일정', 'calendar'), ('guide.html', '신청 안내', 'guide')]
+    nav = [('find.html', '구별 찾기', 'home'), ('status.html', '전체 현황', 'status'), ('calendar.html', '신청 일정', 'calendar'), ('guide.html', '신청 안내', 'guide')]
     links = ''.join(f'<a href="{root}{h}"' + (' aria-current="page"' if k and k == current else '') + f'>{t}</a>' for h, t, k in nav)
     contact = f'<p>틀린 내용 제보와 문의: {e(CONTACT)}</p>\n' if CONTACT else ''
     robots = '\n<meta name="robots" content="noindex">' if noindex or not PUBLIC else ''
@@ -117,6 +117,47 @@ def page(title, desc, hero, body, root='', current='', noindex=False, path='', s
 <p>자료 확인일 {STAMP}</p>
 {contact}<p class="footlinks"><a href="{root}about.html">소개</a><a href="{root}privacy.html">개인정보처리방침</a></p>
 </div>
+</footer>
+</body>
+</html>
+'''
+
+def splash():
+    """메인 화면: 한 화면에 이름과 한 줄 소개, 들어가기 버튼만 둔다."""
+    SITEMAP.append('')
+    title = '머니줍 | 우리 동네 보조금, 구청 공고로 확인합니다'
+    desc = '서울 25개 자치구의 음식물처리기 구매 보조금을 구청 공고와 대조해 구별로 정리한 사이트입니다.'
+    robots = '' if PUBLIC else '\n<meta name="robots" content="noindex">'
+    return f'''<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{e(title)}</title>
+<meta name="description" content="{e(desc)}">{robots}
+<link rel="canonical" href="{BASE_URL}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="머니줍">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:url" content="{BASE_URL}">
+<meta name="theme-color" content="#2b5cff">
+<link rel="icon" href="{FAVICON}">
+<link rel="stylesheet" href="fonts/pretendard.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="splash">
+<div class="art" aria-hidden="true"><span></span><span></span></div>
+<header class="wrap splash-top"><span class="brand"><span class="coin" aria-hidden="true">₩</span><strong>머니줍</strong></span></header>
+<main class="wrap splash-main">
+<h1>우리 동네 보조금, <span>구청 공고로 확인합니다</span></h1>
+<p class="lead">서울 25개 자치구의 음식물처리기 구매 보조금을 구별로 정리했습니다.</p>
+<a class="enter" href="find.html">들어가기</a>
+</main>
+<footer class="wrap splash-foot">
+<p>개인이 운영하는 참고 사이트입니다. 구청이나 서울시가 운영하는 곳이 아닙니다.</p>
+<p class="footlinks"><a href="about.html">소개</a><a href="privacy.html">개인정보처리방침</a></p>
 </footer>
 </body>
 </html>
@@ -283,7 +324,7 @@ def checklist(d):
 def district(d):
     L = level(d); name = d['name']; rate, cap = d.get('rate_percent'), d.get('cap_won'); v = d.get('vulnerable')
     has_calc = rate is not None and cap is not None
-    hero = (f'<p class="crumb"><a href="../index.html">머니줍</a> › 서울특별시 › {e(name)}</p>\n'
+    hero = (f'<p class="crumb"><a href="../index.html">머니줍</a> › <a href="../find.html">서울특별시</a> › {e(name)}</p>\n'
             f'<h1>{YEAR}년 {e(name)} 음식물처리기 구매 보조금</h1>\n<p class="levelline">{mark(L)} {L[2]}</p>\n')
     if has_calc:
         price = 700000; est = min(price * rate // 100, cap)
@@ -448,6 +489,24 @@ footer p{margin:4px 0;max-width:46em}
 footer a{color:var(--sub)}
 .footbrand{font-weight:800;font-size:1rem;color:var(--ink)}
 .footlinks{display:flex;gap:18px;padding-top:8px}
+.splash{position:relative;display:flex;flex-direction:column;min-height:100vh;min-height:100svh;overflow:hidden;background:var(--brand);color:#fff}
+.splash .wrap{position:relative;z-index:1;width:100%}
+.splash :focus-visible{outline-color:#fff}
+.splash-top{padding-top:22px}
+.splash .brand{color:#fff}
+.splash .coin{background:#fff;color:var(--brand)}
+.splash-main{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding-top:40px;padding-bottom:48px}
+.splash h1{font-size:clamp(2rem,6.4vw,3.5rem);line-height:1.22;color:#fff}
+.splash .lead{margin-top:18px;font-size:1.1rem;color:#f0f4ff}
+.enter{display:inline-flex;align-items:center;justify-content:center;min-height:56px;margin-top:34px;padding:0 36px;border-radius:999px;background:#fff;color:var(--brand-deep);font-weight:800;font-size:1.08rem;text-decoration:none;transition:background-color .15s}
+.enter:hover{background:var(--brand-soft)}
+.splash-foot{margin-top:0;padding-top:0;padding-bottom:22px;background:none;font-size:.8rem;color:#f0f4ff}
+.splash-foot p{margin:3px 0}
+.splash-foot a{color:#fff}
+.art span{position:absolute;border-radius:50%}
+.art span:nth-child(1){top:-16vmin;right:-18vmin;width:62vmin;height:62vmin;background:#3f6aff;box-shadow:inset 0 0 0 2.4vmin #5079ff}
+.art span:nth-child(1)::after{content:"\\20A9";position:absolute;inset:0;display:grid;place-items:center;font-size:30vmin;font-weight:800;line-height:1;color:#5079ff}
+.art span:nth-child(2){top:27vmin;right:41vmin;width:13vmin;height:13vmin;background:#4a74ff;box-shadow:inset 0 0 0 .8vmin #5d83ff}
 .entries{list-style:none;padding:0;margin:0;display:grid;gap:10px}
 @media (min-width:640px){.entries{grid-template-columns:repeat(3,1fr)}}
 .entries a{display:block;height:100%;padding:18px 20px;border-radius:16px;background:var(--surface);color:var(--ink);text-decoration:none;transition:background-color .15s}
@@ -509,9 +568,10 @@ for p in OUT.iterdir():  # 글꼴 폴더만 남기고 이전 결과물을 지운
 (OUT / '.nojekyll').write_text('', encoding='utf-8')  # 파일을 가공 없이 그대로 게시하게 한다
 (OUT / 'style.css').write_text(CSS, encoding='utf-8')
 (OUT / 'calc.js').write_text(JS, encoding='utf-8')
-(OUT / 'index.html').write_text(page(f'{YEAR}년 서울 자치구별 음식물처리기 구매 보조금 조회 | 머니줍',
+(OUT / 'index.html').write_text(splash(), encoding='utf-8')
+(OUT / 'find.html').write_text(page(f'{YEAR}년 서울 자치구별 음식물처리기 구매 보조금 조회 | 머니줍',
     '서울 25개 자치구의 가정용 음식물처리기(소형감량기) 구매 보조금을 자치구별로 정리했습니다. 지원율, 최대 금액, 신청 기간을 구청 공고와 대조해 확인 수준과 출처를 함께 표시합니다.',
-    index_hero, index, current='home'), encoding='utf-8')
+    index_hero, index, current='home', path='find.html'), encoding='utf-8')
 (OUT / 'status.html').write_text(page(f'{YEAR}년 서울 자치구별 음식물처리기 보조금 현황표 | 머니줍',
     f'서울 25개 자치구의 {YEAR}년 음식물처리기 구매 보조금 지원율, 최대 금액, 신청 기간을 표 하나로 정리했습니다.',
     status_hero, status_body, current='status', path='status.html'), encoding='utf-8')

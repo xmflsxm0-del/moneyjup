@@ -92,6 +92,24 @@ footer p{margin:4px 0;max-width:46em}
 footer a{color:var(--sub)}
 .footbrand{font-weight:800;font-size:1rem;color:var(--ink)}
 .footlinks{display:flex;gap:18px;padding-top:8px}
+.splash{position:relative;display:flex;flex-direction:column;min-height:100vh;min-height:100svh;overflow:hidden;background:var(--brand);color:#fff}
+.splash .wrap{position:relative;z-index:1;width:100%}
+.splash :focus-visible{outline-color:#fff}
+.splash-top{padding-top:22px}
+.splash .brand{color:#fff}
+.splash .coin{background:#fff;color:var(--brand)}
+.splash-main{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding-top:40px;padding-bottom:48px}
+.splash h1{font-size:clamp(2rem,6.4vw,3.5rem);line-height:1.22;color:#fff}
+.splash .lead{margin-top:18px;font-size:1.1rem;color:#f0f4ff}
+.enter{display:inline-flex;align-items:center;justify-content:center;min-height:56px;margin-top:34px;padding:0 36px;border-radius:999px;background:#fff;color:var(--brand-deep);font-weight:800;font-size:1.08rem;text-decoration:none;transition:background-color .15s}
+.enter:hover{background:var(--brand-soft)}
+.splash-foot{margin-top:0;padding-top:0;padding-bottom:22px;background:none;font-size:.8rem;color:#f0f4ff}
+.splash-foot p{margin:3px 0}
+.splash-foot a{color:#fff}
+.art span{position:absolute;border-radius:50%}
+.art span:nth-child(1){top:-16vmin;right:-18vmin;width:62vmin;height:62vmin;background:#3f6aff;box-shadow:inset 0 0 0 2.4vmin #5079ff}
+.art span:nth-child(1)::after{content:"\20A9";position:absolute;inset:0;display:grid;place-items:center;font-size:30vmin;font-weight:800;line-height:1;color:#5079ff}
+.art span:nth-child(2){top:27vmin;right:41vmin;width:13vmin;height:13vmin;background:#4a74ff;box-shadow:inset 0 0 0 .8vmin #5d83ff}
 .entries{list-style:none;padding:0;margin:0;display:grid;gap:10px}
 @media (min-width:640px){.entries{grid-template-columns:repeat(3,1fr)}}
 .entries a{display:block;height:100%;padding:18px 20px;border-radius:16px;background:var(--surface);color:var(--ink);text-decoration:none;transition:background-color .15s}
