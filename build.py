@@ -298,7 +298,7 @@ def district(d):
     if d['verified'] in ('secondary', 'partial'): b += '<p class="remark">※ 이 구는 공식 공고로 확인하지 못한 항목이 있습니다. 신청 전에 구청 공고를 직접 확인하세요.</p>\n'
     if d['verified'] == 'none': b += "<p class=\"remark\">※ 아직 공고를 확인하지 못했습니다. 사업이 없다는 뜻은 아닙니다. 구청 누리집 고시공고에서 '소형감량기'로 검색해 보세요.</p>\n"
     if d.get('source_url'):
-        b += f'<p class="src">출처: <a href="{e(d["source_url"])}" target="_blank" rel="noopener">{L[3] or "출처"} ({e(host(d["source_url"]))})</a>, {STAMP} 확인</p>\n'
+        b += f'<p class="src">출처: <a href="{e(d["source_url"])}" target="_blank" rel="noopener">{e(d.get("source_label") or L[3] or "출처")} ({e(host(d["source_url"]))})</a>, {STAMP} 확인</p>\n'
     b += f'<h2>서울의 다른 자치구</h2>\n{grid("../", name)}\n{LEGEND}\n'
     if has_calc: b += '<script src="../calc.js"></script>\n'
     if has_calc:

@@ -19,12 +19,18 @@
       "status": "마감",
       "rate_percent": 30,
       "cap_won": 210000,
-      "quota": "60세대(이후 신청자는 예비대상자)",
+      "quota": "온라인 신청 60세대(이후 신청자는 예비대상자). 보도 기준 전체 규모는 138세대(일반가구 120, 취약계층 18)",
       "selection": "선착순",
       "apply_period": "2026-04-13 ~ 2026-04-17",
       "purchase_after": "2026-01-01",
       "conditions": "품질인증(단체표준·환경표지·K마크·Q마크 중 하나)과 안전인증(KC) 모두 필요. 지원 후 2년 내 폐기·중고판매 시 환수. 주방용 오물분쇄기·중고품 제외.",
-      "source_url": "https://www.geumcheon.go.kr/portal/contents.do?key=4622"
+      "source_url": "https://www.geumcheon.go.kr/portal/contents.do?key=4622",
+      "vulnerable": {
+        "rate_percent": 50,
+        "cap_won": 350000,
+        "target": "법정복지대상자(취약계층)"
+      },
+      "note": "취약계층 우대(50%, 최대 35만 원, 18세대)와 전체 규모는 2026년 4월 더팩트 보도 기준입니다. 구청의 온라인 신청 안내에는 일반가구 기준만 나오고, 취약계층 접수 기간은 확인하지 못했습니다."
     },
     {
       "name": "강동구",
@@ -34,7 +40,11 @@
       "cap_won": 200000,
       "quota": "일반 140세대 + 취약계층 20세대",
       "selection": "추첨(4인 이상 가구 우선)",
-      "vulnerable": { "rate_percent": 50, "cap_won": 350000, "target": "기초생활보장 수급자, 차상위계층, 한부모가족" },
+      "vulnerable": {
+        "rate_percent": 50,
+        "cap_won": 350000,
+        "target": "기초생활보장 수급자, 차상위계층, 한부모가족"
+      },
       "apply_period": "2026-10-05 ~ 2026-10-23",
       "announce_date": "2026-09-28",
       "purchase_after": "2026-01-01",
@@ -176,7 +186,8 @@
       "purchase_after": "2026-01-01",
       "conditions": "2026년 1월 1일 이후 인증 제품을 구매했거나 구매 예정인 은평구민.",
       "note": "갈현2동 주민자치회 2026년 9월 회의자료에 실린 구 사업 안내로 확인. 구청 고시공고는 열지 못했고 지원 규모와 선정 방식은 미확인. 7월에는 구가 추진 여부 미확정이라고 답변한 바 있음.",
-      "source_url": "https://epforest.kr/4558/image/download/42195"
+      "source_url": "https://epforest.kr/4558/image/download/42195",
+      "source_label": "주민자치회 회의자료"
     },
     {
       "name": "강남구",
@@ -238,7 +249,11 @@
       "note": "지원율은 50%이지만 한도가 21만원임. 2025년 한도는 35만원이었음.",
       "source_url": "https://www.sb.go.kr/www/selectBbsNttView.do?key=6350&bbsNo=41&nttNo=9579819&pageIndex=1"
     },
-    { "name": "종로구", "verified": "none", "status": "정보 없음" },
+    {
+      "name": "종로구",
+      "verified": "none",
+      "status": "정보 없음"
+    },
     {
       "name": "용산구",
       "verified": "secondary",
@@ -268,7 +283,11 @@
       "note": "지원율·한도·기간·규모·공고일은 구청 주요사업 추진현황 페이지, 선정 방식과 제품 조건은 보도 기준.",
       "source_url": "https://m.dobong.go.kr/majorWork/MajorView.asp?lidx=652&code=10009842"
     },
-    { "name": "노원구", "verified": "none", "status": "정보 없음" },
+    {
+      "name": "노원구",
+      "verified": "none",
+      "status": "정보 없음"
+    },
     {
       "name": "마포구",
       "verified": "news",
