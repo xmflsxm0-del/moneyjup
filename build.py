@@ -74,7 +74,7 @@ FAVICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox
 
 def page(title, desc, hero, body, root='', current='', noindex=False, path='', schema=''):
     if not noindex: SITEMAP.append(path)
-    nav = [('index.html', '보조금 찾기', 'home'), ('index.html#calendar', '신청 일정', ''), ('index.html#method', '확인 방법', ''), ('index.html#faq', '자주 묻는 질문', ''), ('about.html', '소개', 'about')]
+    nav = [('find.html', '구별 찾기', 'home'), ('status.html', '전체 현황', 'status'), ('calendar.html', '신청 일정', 'calendar'), ('guide.html', '신청 안내', 'guide')]
     links = ''.join(f'<a href="{root}{h}"' + (' aria-current="page"' if k and k == current else '') + f'>{t}</a>' for h, t, k in nav)
     contact = f'<p>틀린 내용 제보와 문의: {e(CONTACT)}</p>\n' if CONTACT else ''
     robots = '\n<meta name="robots" content="noindex">' if noindex or not PUBLIC else ''
@@ -117,6 +117,47 @@ def page(title, desc, hero, body, root='', current='', noindex=False, path='', s
 <p>자료 확인일 {STAMP}</p>
 {contact}<p class="footlinks"><a href="{root}about.html">소개</a><a href="{root}privacy.html">개인정보처리방침</a></p>
 </div>
+</footer>
+</body>
+</html>
+'''
+
+def splash():
+    """메인 화면: 한 화면에 이름과 한 줄 소개, 들어가기 버튼만 둔다."""
+    SITEMAP.append('')
+    title = '머니줍 | 우리 동네 보조금, 구청 공고로 확인합니다'
+    desc = '서울 25개 자치구의 음식물처리기 구매 보조금을 구청 공고와 대조해 구별로 정리한 사이트입니다.'
+    robots = '' if PUBLIC else '\n<meta name="robots" content="noindex">'
+    return f'''<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{e(title)}</title>
+<meta name="description" content="{e(desc)}">{robots}
+<link rel="canonical" href="{BASE_URL}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="머니줍">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:url" content="{BASE_URL}">
+<meta name="theme-color" content="#f7f8fb">
+<link rel="icon" href="{FAVICON}">
+<link rel="stylesheet" href="fonts/pretendard.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="splash">
+<div class="art" aria-hidden="true"><div class="c3 big"><i>₩</i></div><div class="c3 small"><i>₩</i></div></div>
+<header class="wrap splash-top"><span class="brand"><span class="coin" aria-hidden="true">₩</span><strong>머니줍</strong></span></header>
+<main class="wrap splash-main">
+<h1>우리 동네 보조금, <span>구청 공고로 확인합니다</span></h1>
+<p class="lead">서울 25개 자치구의 음식물처리기 구매 보조금을 구별로 정리했습니다.</p>
+<a class="enter" href="find.html">들어가기</a>
+</main>
+<footer class="wrap splash-foot">
+<p>개인이 운영하는 참고 사이트입니다. 구청이나 서울시가 운영하는 곳이 아닙니다.</p>
+<p class="footlinks"><a href="about.html">소개</a><a href="privacy.html">개인정보처리방침</a></p>
 </footer>
 </body>
 </html>
@@ -169,15 +210,14 @@ if months:
     top, k = months.most_common(1)[0]
     when_usual = f'{YEAR}년에 일정을 확인한 {len(cal)}개 구 가운데 {k}곳의 공고나 접수가 {top}월에 있었습니다.'
     if max(months) - min(months) >= 3: when_usual += f' 다만 구마다 시기가 달라 {min(months)}월부터 {max(months)}월까지 흩어져 있었습니다.'
-calendar = f'''<h2 id="calendar">{YEAR}년 신청 일정</h2>
-<p class="count">{when_usual} {YEAR + 1}년 공고가 나오면 이 표부터 고칩니다.</p>
-<div class="tablewrap">
+calendar_hero = f'<h1>{YEAR}년 신청 일정</h1>\n<p class="lead">{when_usual} {YEAR + 1}년 공고가 나오면 이 표부터 고칩니다.</p>'
+calendar_body = f'''<div class="tablewrap">
 <table class="ledger cal">
 <thead><tr><th scope="col">날짜</th><th scope="col">자치구</th><th scope="col">내용</th></tr></thead>
 <tbody>{cal_rows}</tbody>
 </table>
 </div>
-''' if cal else ''
+<p class="asof">날짜를 확인한 구만 실었습니다. 자료 확인일 {STAMP}</p>'''
 
 FAQ = [
  ('먼저 사고 나중에 신청해도 되나요?', '구마다 다릅니다. 그해 1월 1일 이후 구매품이면 인정하는 구가 많지만, 선정되지 않으면 보조금을 받지 못합니다. 추첨이나 선착순에서 떨어질 수 있다는 점을 감안하고 사야 합니다. 구별 페이지의 \'사기 전에 확인할 것\'에서 구마다 따로 볼 수 있습니다.'),
@@ -199,18 +239,29 @@ index_hero = f'''<h1>서울 음식물처리기 보조금, <span>우리 구는 �
 {grid('')}
 {LEGEND}
 </div>'''
-index = f'''<h2>자치구별 현황</h2>
-<p class="count">가정용 음식물처리기(소형감량기) 구매 보조금은 자치구가 따로 운영해서 금액과 신청 기간, 뽑는 방식이 구마다 다릅니다. 25개 자치구 가운데 조건까지 확인한 곳은 <b>{n('조건까지 확인')}곳</b>, 일부만 확인한 곳은 <b>{n('일부만 확인')}곳</b>, 올해 시행하지 않은 곳은 <b>{n('2026년 미시행')}곳</b>입니다. 나머지 {n('공식 대조 필요') + n('정보 없음')}곳은 공식 공고를 확인하고 있습니다.</p>
-<div class="tablewrap">
+# 메인 화면: 구 선택과 세 갈래 입구만 둔다. 표와 안내는 각자 페이지로 나눈다.
+index = f'''<h2>더 알아보기</h2>
+<ul class="entries">
+<li><a href="status.html"><strong>전체 현황</strong><span>25개 구의 지원율과 최대 금액을 표 하나로 봅니다. 조건까지 확인한 곳은 {n('조건까지 확인')}곳입니다.</span></a></li>
+<li><a href="calendar.html"><strong>신청 일정</strong><span>{YEAR}년에 언제 공고가 나고 언제 접수했는지 날짜순으로 봅니다.</span></a></li>
+<li><a href="guide.html"><strong>신청 안내</strong><span>신청 순서와 미리 알아 둘 것, 자주 묻는 질문을 모았습니다.</span></a></li>
+</ul>
+<p class="asof">구청 공고와 보도를 대조해 정리했습니다. 자료 확인일 {STAMP}</p>'''
+
+off_n = n(f'{YEAR}년 미시행')
+status_hero = f'''<h1>자치구별 현황</h1>
+<p class="lead">가정용 음식물처리기(소형감량기) 구매 보조금은 자치구가 따로 운영해서 금액과 신청 기간, 뽑는 방식이 구마다 다릅니다. 25개 자치구 가운데 조건까지 확인한 곳은 {n('조건까지 확인')}곳, 일부만 확인한 곳은 {n('일부만 확인')}곳{f", 올해 시행하지 않은 곳은 {off_n}곳" if off_n else ""}입니다. 나머지 {n('공식 대조 필요') + n('정보 없음')}곳은 공식 공고를 확인하고 있습니다.</p>'''
+status_body = f'''<div class="tablewrap">
 <table class="ledger">
 <thead><tr><th scope="col">자치구</th><th scope="col" class="num">지원율</th><th scope="col" class="num">최대 금액</th><th scope="col" class="period">신청 기간</th><th scope="col">확인</th></tr></thead>
 <tbody>{rows}</tbody>
 </table>
 </div>
-<p class="asof">자료 확인일 {STAMP}</p>
+{LEGEND}
+<p class="asof">자료 확인일 {STAMP}</p>'''
 
-{calendar}
-<section class="text">
+guide_hero = f'<h1>신청 안내</h1>\n<p class="lead">신청하기 전에 알아 둘 것과 신청 순서, 자주 묻는 질문을 모았습니다. 구마다 다른 조건은 구별 페이지에서 확인하세요.</p>'
+guide_body = f'''<section class="text">
 <h2 id="method">이 자료를 확인한 방법</h2>
 {METHOD}
 
@@ -273,7 +324,7 @@ def checklist(d):
 def district(d):
     L = level(d); name = d['name']; rate, cap = d.get('rate_percent'), d.get('cap_won'); v = d.get('vulnerable')
     has_calc = rate is not None and cap is not None
-    hero = (f'<p class="crumb"><a href="../index.html">머니줍</a> › 서울특별시 › {e(name)}</p>\n'
+    hero = (f'<p class="crumb"><a href="../index.html">머니줍</a> › <a href="../find.html">서울특별시</a> › {e(name)}</p>\n'
             f'<h1>{YEAR}년 {e(name)} 음식물처리기 구매 보조금</h1>\n<p class="levelline">{mark(L)} {L[2]}</p>\n')
     if has_calc:
         price = 700000; est = min(price * rate // 100, cap)
@@ -311,7 +362,7 @@ def district(d):
     crumbs = ld({'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
         {'@type': 'ListItem', 'position': 1, 'name': '머니줍', 'item': BASE_URL},
         {'@type': 'ListItem', 'position': 2, 'name': f'{name} 음식물처리기 보조금', 'item': BASE_URL + path}]})
-    return page(title, desc, hero, b, root='../', noindex=d['verified'] == 'none', path=path, schema=crumbs)
+    return page(title, desc, hero, b, root='../', current='home', noindex=d['verified'] == 'none', path=path, schema=crumbs)
 
 about = f'''<section class="text">
 <h2>무엇을 하나요</h2>
@@ -438,6 +489,38 @@ footer p{margin:4px 0;max-width:46em}
 footer a{color:var(--sub)}
 .footbrand{font-weight:800;font-size:1rem;color:var(--ink)}
 .footlinks{display:flex;gap:18px;padding-top:8px}
+.splash{position:relative;display:flex;flex-direction:column;min-height:100vh;min-height:100svh;overflow:hidden;background:radial-gradient(110vmin 80vmin at 90% 6%,#e6ecff 0,rgba(230,236,255,0) 62%),#f7f8fb}
+.splash .wrap{position:relative;z-index:1;width:100%}
+.splash-top{padding-top:22px}
+.splash-main{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding-top:40px;padding-bottom:48px}
+.splash h1{font-size:clamp(2.2rem,7.2vw,4.3rem);line-height:1.16;letter-spacing:-.045em}
+.splash .lead{margin-top:20px;font-size:1.1rem}
+.enter{display:inline-flex;align-items:center;justify-content:center;min-height:58px;margin-top:36px;padding:0 38px;border-radius:999px;background:var(--ink);color:#fff;font-weight:700;font-size:1.08rem;text-decoration:none;transition:background-color .2s}
+.enter:hover{background:var(--brand)}
+.splash-foot{margin-top:0;padding-top:0;padding-bottom:22px;background:none;font-size:.8rem}
+.c3{position:absolute;border-radius:50%;background:repeating-conic-gradient(#5b7cf0 0 1deg,#c9d5ff 1deg 2deg);box-shadow:0 5vmin 10vmin rgba(43,92,255,.22),0 1.2vmin 2.6vmin rgba(27,34,48,.1);animation:bob 7s ease-in-out infinite alternate}
+.c3::before{content:"";position:absolute;inset:2.4%;border-radius:50%;background:radial-gradient(circle at 30% 24%,#fff 0,#e6ecff 18%,#b3c3ff 54%,#7593ff 100%);box-shadow:inset 0 0 0 .9vmin rgba(255,255,255,.5),inset 0 0 0 1.3vmin rgba(58,92,232,.32)}
+.c3 i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-weight:800;line-height:1;color:#9bb0ff;text-shadow:-.18vmin -.18vmin 0 rgba(255,255,255,.75),.24vmin .24vmin .35vmin rgba(40,70,200,.35)}
+.c3{width:var(--s);height:var(--s)}
+.c3 i{font-size:calc(var(--s)*.46)}
+.c3.big{--s:min(82vw,40vh);top:calc(var(--s)*-.27);right:calc(var(--s)*-.32)}
+.c3.small{--s:min(16vw,8vh);top:min(30vw,15vh);right:min(64vw,31vh);animation-duration:5.5s;animation-delay:-2s}
+@keyframes bob{from{transform:translateY(0) rotate(-10deg)}to{transform:translateY(-1.8vmin) rotate(-6deg)}}
+@media (prefers-reduced-motion:reduce){.c3{animation:none;transform:rotate(-8deg)}}
+@media (min-width:760px){
+.splash{background:radial-gradient(120vmin 95vmin at 88% 96%,#e6ecff 0,rgba(230,236,255,0) 62%),#f7f8fb}
+.splash-main{justify-content:center}
+.c3.big{--s:78vmin;top:auto;bottom:-27vmin;right:-9vmin}
+.c3.small{--s:16vmin;top:auto;bottom:30vmin;right:54vmin}
+}
+.entries{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+@media (min-width:640px){.entries{grid-template-columns:repeat(3,1fr)}}
+.entries a{display:block;height:100%;padding:18px 20px;border-radius:16px;background:var(--surface);color:var(--ink);text-decoration:none;transition:background-color .15s}
+.entries a:hover{background:var(--brand-soft)}
+.entries strong{display:block;font-size:1.08rem;margin-bottom:4px}
+.entries span{display:block;color:var(--sub);font-size:.93rem;line-height:1.55}
+main > .tablewrap:first-child{margin-top:36px}
+.text > h2:first-child{margin-top:40px}
 .next{background:var(--brand-soft);border-radius:16px;padding:18px 20px;margin-top:36px;max-width:46em}
 .next h2{font-size:1.05rem;letter-spacing:-.01em;margin:0 0 6px}
 .next p{margin:0}
@@ -491,9 +574,19 @@ for p in OUT.iterdir():  # 글꼴 폴더만 남기고 이전 결과물을 지운
 (OUT / '.nojekyll').write_text('', encoding='utf-8')  # 파일을 가공 없이 그대로 게시하게 한다
 (OUT / 'style.css').write_text(CSS, encoding='utf-8')
 (OUT / 'calc.js').write_text(JS, encoding='utf-8')
-(OUT / 'index.html').write_text(page(f'{YEAR}년 서울 자치구별 음식물처리기 구매 보조금 조회 | 머니줍',
+(OUT / 'index.html').write_text(splash(), encoding='utf-8')
+(OUT / 'find.html').write_text(page(f'{YEAR}년 서울 자치구별 음식물처리기 구매 보조금 조회 | 머니줍',
     '서울 25개 자치구의 가정용 음식물처리기(소형감량기) 구매 보조금을 자치구별로 정리했습니다. 지원율, 최대 금액, 신청 기간을 구청 공고와 대조해 확인 수준과 출처를 함께 표시합니다.',
-    index_hero, index, current='home', schema=index_schema), encoding='utf-8')
+    index_hero, index, current='home', path='find.html'), encoding='utf-8')
+(OUT / 'status.html').write_text(page(f'{YEAR}년 서울 자치구별 음식물처리기 보조금 현황표 | 머니줍',
+    f'서울 25개 자치구의 {YEAR}년 음식물처리기 구매 보조금 지원율, 최대 금액, 신청 기간을 표 하나로 정리했습니다.',
+    status_hero, status_body, current='status', path='status.html'), encoding='utf-8')
+(OUT / 'calendar.html').write_text(page(f'{YEAR}년 서울 자치구별 음식물처리기 보조금 신청 일정 | 머니줍',
+    f'서울 자치구의 {YEAR}년 음식물처리기 구매 보조금 공고일과 접수 기간을 날짜순으로 정리했습니다.',
+    calendar_hero, calendar_body, current='calendar', path='calendar.html'), encoding='utf-8')
+(OUT / 'guide.html').write_text(page('음식물처리기 보조금 신청 안내와 자주 묻는 질문 | 머니줍',
+    '음식물처리기 구매 보조금을 신청하기 전에 알아 둘 것, 신청 순서, 자주 묻는 질문을 정리했습니다.',
+    guide_hero, guide_body, current='guide', path='guide.html', schema=index_schema), encoding='utf-8')
 (OUT / 'about.html').write_text(page('머니줍 소개', '머니줍은 지자체 보조금 정보를 구청 공고와 대조해 정리하는 개인 운영 사이트입니다.', about_hero, about, current='about', path='about.html'), encoding='utf-8')
 (OUT / 'privacy.html').write_text(page('개인정보처리방침 | 머니줍', '머니줍의 개인정보처리방침입니다.', '<h1>개인정보처리방침</h1>', privacy, path='privacy.html'), encoding='utf-8')
 for d in LIST: (OUT / 'seoul' / f'{SLUG[d["name"]]}.html').write_text(district(d), encoding='utf-8')
