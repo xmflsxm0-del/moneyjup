@@ -74,7 +74,7 @@ FAVICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox
 
 def page(title, desc, hero, body, root='', current='', noindex=False, path='', schema=''):
     if not noindex: SITEMAP.append(path)
-    nav = [('index.html', '보조금 찾기', 'home'), ('index.html#calendar', '신청 일정', ''), ('index.html#method', '확인 방법', ''), ('index.html#faq', '자주 묻는 질문', ''), ('about.html', '소개', 'about')]
+    nav = [('index.html', '구별 찾기', 'home'), ('status.html', '전체 현황', 'status'), ('calendar.html', '신청 일정', 'calendar'), ('guide.html', '신청 안내', 'guide')]
     links = ''.join(f'<a href="{root}{h}"' + (' aria-current="page"' if k and k == current else '') + f'>{t}</a>' for h, t, k in nav)
     contact = f'<p>틀린 내용 제보와 문의: {e(CONTACT)}</p>\n' if CONTACT else ''
     robots = '\n<meta name="robots" content="noindex">' if noindex or not PUBLIC else ''
@@ -169,15 +169,14 @@ if months:
     top, k = months.most_common(1)[0]
     when_usual = f'{YEAR}년에 일정을 확인한 {len(cal)}개 구 가운데 {k}곳의 공고나 접수가 {top}월에 있었습니다.'
     if max(months) - min(months) >= 3: when_usual += f' 다만 구마다 시기가 달라 {min(months)}월부터 {max(months)}월까지 흩어져 있었습니다.'
-calendar = f'''<h2 id="calendar">{YEAR}년 신청 일정</h2>
-<p class="count">{when_usual} {YEAR + 1}년 공고가 나오면 이 표부터 고칩니다.</p>
-<div class="tablewrap">
+calendar_hero = f'<h1>{YEAR}년 신청 일정</h1>\n<p class="lead">{when_usual} {YEAR + 1}년 공고가 나오면 이 표부터 고칩니다.</p>'
+calendar_body = f'''<div class="tablewrap">
 <table class="ledger cal">
 <thead><tr><th scope="col">날짜</th><th scope="col">자치구</th><th scope="col">내용</th></tr></thead>
 <tbody>{cal_rows}</tbody>
 </table>
 </div>
-''' if cal else ''
+<p class="asof">날짜를 확인한 구만 실었습니다. 자료 확인일 {STAMP}</p>'''
 
 FAQ = [
  ('먼저 사고 나중에 신청해도 되나요?', '구마다 다릅니다. 그해 1월 1일 이후 구매품이면 인정하는 구가 많지만, 선정되지 않으면 보조금을 받지 못합니다. 추첨이나 선착순에서 떨어질 수 있다는 점을 감안하고 사야 합니다. 구별 페이지의 \'사기 전에 확인할 것\'에서 구마다 따로 볼 수 있습니다.'),
@@ -199,18 +198,29 @@ index_hero = f'''<h1>서울 음식물처리기 보조금, <span>우리 구는 �
 {grid('')}
 {LEGEND}
 </div>'''
-index = f'''<h2>자치구별 현황</h2>
-<p class="count">가정용 음식물처리기(소형감량기) 구매 보조금은 자치구가 따로 운영해서 금액과 신청 기간, 뽑는 방식이 구마다 다릅니다. 25개 자치구 가운데 조건까지 확인한 곳은 <b>{n('조건까지 확인')}곳</b>, 일부만 확인한 곳은 <b>{n('일부만 확인')}곳</b>, 올해 시행하지 않은 곳은 <b>{n('2026년 미시행')}곳</b>입니다. 나머지 {n('공식 대조 필요') + n('정보 없음')}곳은 공식 공고를 확인하고 있습니다.</p>
-<div class="tablewrap">
+# 메인 화면: 구 선택과 세 갈래 입구만 둔다. 표와 안내는 각자 페이지로 나눈다.
+index = f'''<h2>더 알아보기</h2>
+<ul class="entries">
+<li><a href="status.html"><strong>전체 현황</strong><span>25개 구의 지원율과 최대 금액을 표 하나로 봅니다. 조건까지 확인한 곳은 {n('조건까지 확인')}곳입니다.</span></a></li>
+<li><a href="calendar.html"><strong>신청 일정</strong><span>{YEAR}년에 언제 공고가 나고 언제 접수했는지 날짜순으로 봅니다.</span></a></li>
+<li><a href="guide.html"><strong>신청 안내</strong><span>신청 순서와 미리 알아 둘 것, 자주 묻는 질문을 모았습니다.</span></a></li>
+</ul>
+<p class="asof">구청 공고와 보도를 대조해 정리했습니다. 자료 확인일 {STAMP}</p>'''
+
+off_n = n(f'{YEAR}년 미시행')
+status_hero = f'''<h1>자치구별 현황</h1>
+<p class="lead">가정용 음식물처리기(소형감량기) 구매 보조금은 자치구가 따로 운영해서 금액과 신청 기간, 뽑는 방식이 구마다 다릅니다. 25개 자치구 가운데 조건까지 확인한 곳은 {n('조건까지 확인')}곳, 일부만 확인한 곳은 {n('일부만 확인')}곳{f", 올해 시행하지 않은 곳은 {off_n}곳" if off_n else ""}입니다. 나머지 {n('공식 대조 필요') + n('정보 없음')}곳은 공식 공고를 확인하고 있습니다.</p>'''
+status_body = f'''<div class="tablewrap">
 <table class="ledger">
 <thead><tr><th scope="col">자치구</th><th scope="col" class="num">지원율</th><th scope="col" class="num">최대 금액</th><th scope="col" class="period">신청 기간</th><th scope="col">확인</th></tr></thead>
 <tbody>{rows}</tbody>
 </table>
 </div>
-<p class="asof">자료 확인일 {STAMP}</p>
+{LEGEND}
+<p class="asof">자료 확인일 {STAMP}</p>'''
 
-{calendar}
-<section class="text">
+guide_hero = f'<h1>신청 안내</h1>\n<p class="lead">신청하기 전에 알아 둘 것과 신청 순서, 자주 묻는 질문을 모았습니다. 구마다 다른 조건은 구별 페이지에서 확인하세요.</p>'
+guide_body = f'''<section class="text">
 <h2 id="method">이 자료를 확인한 방법</h2>
 {METHOD}
 
@@ -311,7 +321,7 @@ def district(d):
     crumbs = ld({'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
         {'@type': 'ListItem', 'position': 1, 'name': '머니줍', 'item': BASE_URL},
         {'@type': 'ListItem', 'position': 2, 'name': f'{name} 음식물처리기 보조금', 'item': BASE_URL + path}]})
-    return page(title, desc, hero, b, root='../', noindex=d['verified'] == 'none', path=path, schema=crumbs)
+    return page(title, desc, hero, b, root='../', current='home', noindex=d['verified'] == 'none', path=path, schema=crumbs)
 
 about = f'''<section class="text">
 <h2>무엇을 하나요</h2>
@@ -438,6 +448,14 @@ footer p{margin:4px 0;max-width:46em}
 footer a{color:var(--sub)}
 .footbrand{font-weight:800;font-size:1rem;color:var(--ink)}
 .footlinks{display:flex;gap:18px;padding-top:8px}
+.entries{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+@media (min-width:640px){.entries{grid-template-columns:repeat(3,1fr)}}
+.entries a{display:block;height:100%;padding:18px 20px;border-radius:16px;background:var(--surface);color:var(--ink);text-decoration:none;transition:background-color .15s}
+.entries a:hover{background:var(--brand-soft)}
+.entries strong{display:block;font-size:1.08rem;margin-bottom:4px}
+.entries span{display:block;color:var(--sub);font-size:.93rem;line-height:1.55}
+main > .tablewrap:first-child{margin-top:36px}
+.text > h2:first-child{margin-top:40px}
 .next{background:var(--brand-soft);border-radius:16px;padding:18px 20px;margin-top:36px;max-width:46em}
 .next h2{font-size:1.05rem;letter-spacing:-.01em;margin:0 0 6px}
 .next p{margin:0}
@@ -493,7 +511,16 @@ for p in OUT.iterdir():  # 글꼴 폴더만 남기고 이전 결과물을 지운
 (OUT / 'calc.js').write_text(JS, encoding='utf-8')
 (OUT / 'index.html').write_text(page(f'{YEAR}년 서울 자치구별 음식물처리기 구매 보조금 조회 | 머니줍',
     '서울 25개 자치구의 가정용 음식물처리기(소형감량기) 구매 보조금을 자치구별로 정리했습니다. 지원율, 최대 금액, 신청 기간을 구청 공고와 대조해 확인 수준과 출처를 함께 표시합니다.',
-    index_hero, index, current='home', schema=index_schema), encoding='utf-8')
+    index_hero, index, current='home'), encoding='utf-8')
+(OUT / 'status.html').write_text(page(f'{YEAR}년 서울 자치구별 음식물처리기 보조금 현황표 | 머니줍',
+    f'서울 25개 자치구의 {YEAR}년 음식물처리기 구매 보조금 지원율, 최대 금액, 신청 기간을 표 하나로 정리했습니다.',
+    status_hero, status_body, current='status', path='status.html'), encoding='utf-8')
+(OUT / 'calendar.html').write_text(page(f'{YEAR}년 서울 자치구별 음식물처리기 보조금 신청 일정 | 머니줍',
+    f'서울 자치구의 {YEAR}년 음식물처리기 구매 보조금 공고일과 접수 기간을 날짜순으로 정리했습니다.',
+    calendar_hero, calendar_body, current='calendar', path='calendar.html'), encoding='utf-8')
+(OUT / 'guide.html').write_text(page('음식물처리기 보조금 신청 안내와 자주 묻는 질문 | 머니줍',
+    '음식물처리기 구매 보조금을 신청하기 전에 알아 둘 것, 신청 순서, 자주 묻는 질문을 정리했습니다.',
+    guide_hero, guide_body, current='guide', path='guide.html', schema=index_schema), encoding='utf-8')
 (OUT / 'about.html').write_text(page('머니줍 소개', '머니줍은 지자체 보조금 정보를 구청 공고와 대조해 정리하는 개인 운영 사이트입니다.', about_hero, about, current='about', path='about.html'), encoding='utf-8')
 (OUT / 'privacy.html').write_text(page('개인정보처리방침 | 머니줍', '머니줍의 개인정보처리방침입니다.', '<h1>개인정보처리방침</h1>', privacy, path='privacy.html'), encoding='utf-8')
 for d in LIST: (OUT / 'seoul' / f'{SLUG[d["name"]]}.html').write_text(district(d), encoding='utf-8')

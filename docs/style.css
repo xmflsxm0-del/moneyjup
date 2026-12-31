@@ -92,6 +92,14 @@ footer p{margin:4px 0;max-width:46em}
 footer a{color:var(--sub)}
 .footbrand{font-weight:800;font-size:1rem;color:var(--ink)}
 .footlinks{display:flex;gap:18px;padding-top:8px}
+.entries{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+@media (min-width:640px){.entries{grid-template-columns:repeat(3,1fr)}}
+.entries a{display:block;height:100%;padding:18px 20px;border-radius:16px;background:var(--surface);color:var(--ink);text-decoration:none;transition:background-color .15s}
+.entries a:hover{background:var(--brand-soft)}
+.entries strong{display:block;font-size:1.08rem;margin-bottom:4px}
+.entries span{display:block;color:var(--sub);font-size:.93rem;line-height:1.55}
+main > .tablewrap:first-child{margin-top:36px}
+.text > h2:first-child{margin-top:40px}
 .next{background:var(--brand-soft);border-radius:16px;padding:18px 20px;margin-top:36px;max-width:46em}
 .next h2{font-size:1.05rem;letter-spacing:-.01em;margin:0 0 6px}
 .next p{margin:0}
